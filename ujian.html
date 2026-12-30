@@ -20,6 +20,15 @@
   (baca('db_murid_presisi')||[]).forEach(function(x){ meja[kunci(x)] = x.noMeja; });
   localStorage.setItem('dbSiswa', JSON.stringify(sis.map(function(x,i){ return {id:i+1, no_peserta:x.np||'', nisn:x.nisn||'', nama:x.nama||'', jk:x.jk||'', tempat_lahir:x.tp||'', tgl_lahir:x.tl||'', kelas:'6', foto:(lama[kunci(x)]||{}).foto||''}; })));
   localStorage.setItem('db_murid_presisi', JSON.stringify(sis.map(function(x,i){ return {nama:x.nama||'', nisn:x.nisn||'', kelas:'6', noMeja:meja[kunci(x)]||String(i+1), no_peserta:x.np||''}; })));
+  var m = (S && S.sch) || {}, sk = baca('dbSekolah') || {dinas:'DINAS PENDIDIKAN', kegiatan:'PENILAIAN AKHIR TAHUN', tempat_tgl_ttd:(m.kota||'Bekasi')+', ', logo:'https://iili.io/oKUtMMB.md.png', stempel:'', ttd:'', judul1:'KARTU PESERTA', judul2:'PENILAIAN AKHIR TAHUN'};
+  var up = function(t){ return String(t||'').toUpperCase(); };
+  var master = { instansi:'PEMERINTAH KABUPATEN '+up(m.kab), nama:m.nama||'', kecamatan:'KECAMATAN '+up(m.kec),
+    alamat:[m.alamat, m.desa&&'Ds. '+m.desa, m.kec&&'Kec. '+m.kec, m.kab&&'Kab. '+m.kab].filter(Boolean).join(' '),
+    nama_kepsek:m.kepsek||'', nip_kepsek:m.nip||'', tahun_pelajaran:m.tahun||'', judul3:'TAHUN PELAJARAN '+(m.tahun||'') };
+  if(m.logo) master.logo = m.logo;
+  for(var k in master) sk[k] = master[k];
+  localStorage.setItem('dbSekolah', JSON.stringify(sk));
+  window.DM = { sk:sk, m:m };
   var n = String(Date.now());
   localStorage.setItem('sessionStart', n); localStorage.setItem('lastActive', n);
   localStorage.setItem('sessionToken', 'local-kelas6');
@@ -30,6 +39,16 @@
 <style>
 #mainApp .sidebar.ax-side, #mainApp .ax-top { display:none !important; }
 #mainApp .main-content { width:100% !important; margin:0 !important; padding:14px !important; }
+#loginPage, .ax-wave, button[onclick*="fileImportSiswa"], button[onclick*="clearDataPresisi"], label[for="csvFileInputPresisi"], #csvFileInputPresisi { display:none !important; }
+body, #mainApp { background:#e8f0fb !important; min-height:0 !important; }
+#mainApp .main-content { padding:16px 18px 40px !important; }
+#page-cetak-denah .dn-panel { background:linear-gradient(170deg,#0a2a7a,#0f3c9c) !important; }
+#mainApp .card { border-radius:14px !important; }
+input[readonly] { background:#eef2f8 !important; color:#44546a !important; }
+.dn-head { display:none !important; }
+#page-cetak-denah .id-label { line-height:1.15; overflow-wrap:anywhere; }
+.dm-info { background:#fff; border:1px solid #c9d8f0; border-left:5px solid #1f6fe5; border-radius:10px; padding:9px 14px; margin-bottom:12px; font-size:13px; color:#16264a; }
+@media print { .dm-info { display:none !important; } }
 </style>
 
     <meta charset="UTF-8">
@@ -3302,8 +3321,8 @@
                         <div class="dn-fg"><label>Mata Pelajaran (dari Jadwal Ujian)</label><select id="p-mapel-sel" onchange="dnPickMapel('p')"><option value="">— Pilih mata pelajaran —</option></select><input type="hidden" id="p-mapel" value="BAHASA INDONESIA"></div>
                         <div class="dn-fg"><label>Tanggal</label><input type="date" id="p-date-pick" value="2026-05-11" onchange="dnPickSync('p')" oninput="dnPickSync('p')"><input type="hidden" id="p-date" value="Senin, 11 Mei 2026"><div id="p-hari-view" style="font-size:10px;opacity:.8;margin-top:4px;">Hari: Senin</div></div>
                         <div class="dn-fg"><label>Waktu (Mulai - Selesai)</label><div style="display:flex;gap:8px;align-items:center;"><input type="time" id="p-time-start" value="08:00" onchange="dnPickSync('p')" oninput="dnPickSync('p')"><span style="font-size:11px;">s.d.</span><input type="time" id="p-time-end" value="09:30" onchange="dnPickSync('p')" oninput="dnPickSync('p')"></div><input type="hidden" id="p-time" value="08.00 - 09.30"></div>
-                        <div class="dn-fg"><label>Ketua Panitia</label><input type="text" id="p-ketua" value="ROHIMAN KHAN" oninput="dnSave()"></div>
-                        <div class="dn-fg"><label>NIP Ketua</label><input type="text" id="p-nip" value="198412182025211003" oninput="dnSave()"></div>
+                        <div class="dn-fg"><label>Ketua Panitia</label><input type="text" id="p-ketua" value="" oninput="dnSave()"></div>
+                        <div class="dn-fg"><label>NIP Ketua</label><input type="text" id="p-nip" value="" oninput="dnSave()"></div>
                         <div class="dn-fg">
                             <label>Format List</label>
                             <select id="p-format" onchange="dnPInputs(); dnPanitiaSync()"><option value="4" selected>4 Pengawas (2 Ruang)</option><option value="6">6 Pengawas (3 Ruang)</option><option value="p1">1 Pengawas 1 Ruang</option><option value="p2">2 Pengawas 1 Ruang</option></select>
@@ -3784,11 +3803,7 @@
             nama_kepsek: "ROHIMAN SUPRIYADI, S.Pd",
             nip_kepsek: "19800101 200501 1 001"
         };
-        var mockPanitia = [
-            { id: 1, nama: "Rohiman Supriyadi, S.Pd", nip: "19800101 200501 1 001", jabatan_dinas: "Kepala Sekolah", jabatan_panitia: "Penanggung Jawab" },
-            { id: 2, nama: "Budi Santoso, S.Pd", nip: "19820202 200604 1 002", jabatan_dinas: "Wakasek Kurikulum", jabatan_panitia: "Ketua" },
-            { id: 3, nama: "Siti Aminah, S.Pd", nip: "19850303 200705 2 003", jabatan_dinas: "Guru", jabatan_panitia: "Sekretaris" }
-        ];
+        var mockPanitia = [];
 
         function escapeHTML(str) {
             if (!str && str !== 0) return '';
@@ -6412,7 +6427,7 @@ function fitJadwal() {
                 if (mode === 'album') {
                     const img = dnPhotos[s.nisn] || dnPhotos[s.no] || "";
                     const imgTag = img ? `<img src="${img}">` : `<div style="font-size:7pt; color:#ccc;">FOTO</div>`;
-                    gridHtml += `<div class="student-card"><div class="photo-frame">${imgTag}</div><div class="id-label">${s.no}</div><div class="nisn-label">NISN: ${s.nisn}</div></div>`;
+                    gridHtml += `<div class="student-card"><div class="photo-frame">${imgTag}</div><div class="id-label">${escapeHTML(s.nama||s.name||s.no)}</div><div class="nisn-label">NISN: ${s.nisn}</div></div>`;
                 } else {
                     const colIdx = idx % cols;
                     const pal = palette[colIdx % palette.length];
@@ -8783,6 +8798,21 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     };
 })();
 
+</script>
+<script>
+window.pakaiMaster = function(){
+  if(!window.DM) return;
+  var sk = DM.sk, m = DM.m;
+  function isi(id, v){ var el = document.getElementById(id); if(el && v){ el.value = v; el.readOnly = true; el.title = 'Diambil dari Data Master'; } return el; }
+  isi('kInstansi', sk.instansi); isi('kNama', sk.nama); isi('kKecamatan', sk.kecamatan); isi('kAlamat', sk.alamat);
+  isi('kTahun', m.tahun); isi('kKepsek', m.kepsek); isi('kNip', m.nip);
+  isi('ljkSekolah', m.nama); isi('ljkSub', m.tahun && 'TAHUN PELAJARAN ' + m.tahun);
+  isi('schoolNamePresisi', m.nama); isi('yearNamePresisi', m.tahun);
+  isi('in-school', m.nama); isi('in-dist', sk.kecamatan); isi('in-addr', sk.alamat); isi('in-email', m.email); isi('in-city', m.kota); isi('in-year', m.tahun);
+  var pc = document.getElementById('page-cetak-denah');
+  if(pc && !pc.classList.contains('d-none')) try{ dnSave(); }catch(e){}
+  if(document.getElementById('ljkSekolah') && window.ljkSync) try{ ljkSync(); }catch(e){}
+};
 </script>
 </body>
 </html>
