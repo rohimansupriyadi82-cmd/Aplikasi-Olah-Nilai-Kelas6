@@ -8951,5 +8951,42 @@ window.pakaiMaster = function(){
   if(document.getElementById('ljkSekolah') && window.ljkSync) try{ ljkSync(); }catch(e){}
 };
 </script>
+<script>
+/* ===== NOMOR PESERTA OTOMATIS: Tahun-Provinsi-Rayon-Sekolah-Urut (disimpan ke Data Master) ===== */
+(function(){
+  var induk; try{ induk = parent !== window && parent.sessionStorage.p6 ? parent : null; }catch(e){ induk = null; }
+  var hal = document.getElementById('page-siswa'); if(!induk || !hal) return;
+  var KUNCI = 'p6_nopes', simpan = {}; try{ simpan = JSON.parse(induk.localStorage.getItem(KUNCI)) || {}; }catch(e){}
+  var F = [['th','Tahun',2,'26'], ['prov','Kode Provinsi',2,'02'], ['rayon','Kode Rayon',2,''], ['skl','Kode Sekolah',3,'064'], ['awal','No. Urut Awal',3,'001']];
+  var box = document.createElement('div'); box.id = 'npPanel'; box.className = 'card mb-3';
+  box.innerHTML = '<div class="card-body"><h6 class="fw-bold mb-2">Nomor Peserta Otomatis</h6><div class="row g-2">' +
+    F.map(function(f){ return '<div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">'+f[1]+'</label><input class="form-control form-control-sm" id="np_'+f[0]+'" inputmode="numeric" maxlength="'+f[2]+'"></div>'; }).join('') +
+    '<div class="col-6 col-md-2"><label class="form-label small text-muted mb-1">Pemisah</label><select class="form-select form-select-sm" id="np_sep"><option value="-">Strip (-)</option><option value="">Tanpa pemisah</option></select></div></div>' +
+    '<label class="d-block small mt-2"><input type="checkbox" id="np_abjad"> Urutkan nomor menurut abjad nama</label>' +
+    '<div class="d-flex flex-wrap align-items-center gap-2 mt-2"><button type="button" class="btn btn-primary btn-sm" id="np_btn">Isi Nomor Peserta</button><span class="small text-muted" id="np_contoh"></span></div></div>';
+  hal.prepend(box);
+  function el(k){ return document.getElementById('np_'+k); }
+  F.forEach(function(f){ el(f[0]).value = simpan[f[0]] != null ? simpan[f[0]] : f[3]; });
+  el('sep').value = simpan.sep != null ? simpan.sep : '-'; el('abjad').checked = !!simpan.abjad;
+  function pad(v,n){ v = String(v); while(v.length < n) v = '0' + v; return v; }
+  function isian(){ var o = { sep: el('sep').value, abjad: el('abjad').checked }; F.forEach(function(f){ o[f[0]] = el(f[0]).value.trim(); }); return o; }
+  function nomor(o,i){ return [pad(o.th,2), pad(o.prov,2), pad(o.rayon,2), pad(o.skl,3), pad((parseInt(o.awal,10)||1)+i,3)].join(o.sep); }
+  function kurang(o){ return F.filter(function(f){ return !/^\d+$/.test(o[f[0]]); }).map(function(f){ return f[1]; }); }
+  function contoh(){ var o = isian(), k = kurang(o); el('contoh').textContent = k.length ? 'Lengkapi (angka): ' + k.join(', ') : 'Contoh: ' + nomor(o,0) + ', ' + nomor(o,1) + ', dst.'; }
+  box.addEventListener('input', contoh); box.addEventListener('change', contoh); contoh();
+  el('btn').addEventListener('click', function(){
+    var o = isian(), k = kurang(o); if(k.length){ alert('Isi dulu dengan angka: ' + k.join(', ')); return; }
+    var S; try{ S = JSON.parse(induk.localStorage.getItem('p6')); }catch(e){}
+    var sis = (S && S.sis) || []; if(!sis.length){ alert('Data Peserta Didik di Master Data masih kosong.'); return; }
+    var urut = sis.slice(); if(o.abjad) urut.sort(function(a,b){ return String(a.nama||'').localeCompare(String(b.nama||''), 'id'); });
+    var lama = sis.filter(function(x){ return x.np; }).length;
+    if(!confirm('Isi nomor peserta untuk ' + sis.length + ' peserta didik?' + (lama ? '\n' + lama + ' nomor yang sudah ada akan diganti.' : ''))) return;
+    urut.forEach(function(x,i){ x.np = nomor(o,i); });
+    induk.localStorage.setItem(KUNCI, JSON.stringify(o));
+    induk.localStorage.setItem('p6', JSON.stringify(S));
+    induk.location.reload();
+  });
+})();
+</script>
 </body>
 </html>

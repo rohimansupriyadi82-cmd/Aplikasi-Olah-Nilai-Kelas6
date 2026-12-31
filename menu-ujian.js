@@ -3,7 +3,7 @@
   var U=[['uj_kop','1. Kop & Judul Ujian','cog','sekolah'],
     ['uj_jadwal','2. Jadwal Ujian','file','jadwal'],
     ['uj_panitia','3. Panitia / Pengawas','users','panitia'],
-    ['uj_foto','4. Foto Peserta','user','siswa'],
+    ['uj_foto','4. No. Peserta & Foto','user','siswa'],
     ['uj_kartu','Cetak Kartu','printer','cetak'],
     ['uj_meja','Cetak No Meja','user','cetak-presisi'],
     ['uj_ljk','Cetak LJK','file','cetak-ljk'],
@@ -22,7 +22,7 @@
   U.forEach(function(u){
     IM[u[0]]=u[2];
     V[u[0]]=function(){
-      return '<iframe class="uj" src="ujian.html?v=6" title="'+u[1]+'" style="width:100%;height:100%;min-height:520px;border:0;display:block" onload="bukaUjian(this,\''+u[0]+'\')"></iframe>';
+      return '<iframe class="uj" src="ujian.html?v=7" title="'+u[1]+'" style="width:100%;height:100%;min-height:520px;border:0;display:block" onload="bukaUjian(this,\''+u[0]+'\')"></iframe>';
     };
   });
   window.bukaUjian=function(f,id){
@@ -31,7 +31,7 @@
       if(w.showPage && w.pakaiMaster){
         w.showPage(u[3]); if(u[4]) w.dnMenu(u[4]);
         var info=w.document.createElement('div'); info.className='dm-info';
-        info.textContent=id=='uj_foto'?'Nama dan data peserta diubah di Master Data > Data Peserta Didik. Di sini cukup mengunggah foto.':'Data sekolah dan peserta didik otomatis dari MASTER DATA. Kolom abu-abu diubah di menu Data Sekolah.';
+        info.textContent=id=='uj_foto'?'Nama dan data peserta diubah di Master Data > Data Peserta Didik. Di sini mengisi nomor peserta otomatis dan mengunggah foto.':'Data sekolah dan peserta didik otomatis dari MASTER DATA. Kolom abu-abu diubah di menu Data Sekolah.';
         w.document.querySelector('#mainApp .main-content').prepend(info);
         [50,800,1800].forEach(function(t){ setTimeout(w.pakaiMaster,t) });
       }
