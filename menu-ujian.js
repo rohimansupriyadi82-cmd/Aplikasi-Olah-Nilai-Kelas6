@@ -13,10 +13,16 @@
   var i=G.findIndex(function(g){return g.t=='PENGATURAN'});
   G.splice(i<0?G.length:i,0,{t:'PENGATURAN UJIAN',i:U.map(function(u){return [u[0],u[1]]})});
   GI['PENGATURAN UJIAN']='printer';
+  var A=[['uj_ba','Cetak Berita Acara','file','cetak-ba'],
+    ['uj_hp','Cetak Daftar Hadir Panitia','users','cetak-hadir-panitia'],
+    ['uj_pos','Cetak POS Kegiatan','chart','cetak-pos']];
+  G.splice(G.findIndex(function(g){return g.t=='PENGATURAN UJIAN'})+1,0,{t:'ADMINISTRASI KEGIATAN',i:A.map(function(u){return [u[0],u[1]]})});
+  GI['ADMINISTRASI KEGIATAN']='users';
+  U=U.concat(A);
   U.forEach(function(u){
     IM[u[0]]=u[2];
     V[u[0]]=function(){
-      return '<iframe class="uj" src="ujian.html?v=2" title="'+u[1]+'" style="width:100%;height:100%;min-height:520px;border:0;display:block" onload="bukaUjian(this,\''+u[0]+'\')"></iframe>';
+      return '<iframe class="uj" src="ujian.html?v=4" title="'+u[1]+'" style="width:100%;height:100%;min-height:520px;border:0;display:block" onload="bukaUjian(this,\''+u[0]+'\')"></iframe>';
     };
   });
   window.bukaUjian=function(f,id){
@@ -35,6 +41,6 @@
   var css=document.createElement('style');
   css.textContent='#main:has(iframe.uj){padding:0!important;overflow:hidden}#main:has(iframe.uj)>button{display:none}';
   document.head.appendChild(css);
-  if(cur.indexOf('uj_')==0) openG='PENGATURAN UJIAN';
+  if(cur.indexOf('uj_')==0) openG=G.find(function(g){return g.i&&g.i.some(function(x){return x[0]==cur})}).t;
   menu(); if(cur.indexOf('uj_')==0) r();
 })();
