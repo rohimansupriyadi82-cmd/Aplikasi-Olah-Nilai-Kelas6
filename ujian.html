@@ -7311,33 +7311,137 @@ function fitJadwal() {
                 roles: ['Kepala Sekolah', 'Ketua Panitia', 'Guru / Pengawas', 'Peserta Didik'], kopMode: 'sekolah', kopV: 2, kopCustom: null, sekolahDok: 'SDN Muara Bakti 01', nomorSK: '', komite: '', dokKop: true, dokLogo: true, t: {} };
         }
         var POS_DASAR_LAMA = ['Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;', 'Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022;', 'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 21 Tahun 2022 tentang Standar Penilaian Pendidikan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 1 Tahun 2026 tentang Standar Proses;', 'Panduan Pembelajaran dan Asesmen yang diterbitkan oleh Kementerian Pendidikan Dasar dan Menengah;', 'Kalender Pendidikan Tahun Pelajaran {tahun} dan Surat Keputusan Panitia {kegiatan} {sekolah}.'].join('\n');
-        function posDasar(pr) {
-            var awal = ['Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;', 'Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022;'], akhir = 'Kalender Pendidikan Tahun Pelajaran {tahun} dan Surat Keputusan Panitia {kegiatan} {sekolah}.';
-            var isi = pr === 'TKA' ? ['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 9 Tahun 2025 tentang Tes Kemampuan Akademik;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 9 Tahun 2026 tentang Perubahan atas Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 17 Tahun 2021 tentang Asesmen Nasional;']
-                : pr === 'SPMB' ? ['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 3 Tahun 2025 tentang Sistem Penerimaan Murid Baru;', 'Petunjuk Teknis Sistem Penerimaan Murid Baru Pemerintah Kabupaten Bekasi yang berlaku untuk Tahun Ajaran {tahun};']
-                : ['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 12 Tahun 2025 tentang Standar Isi pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 1 Tahun 2026 tentang Standar Proses pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 21 Tahun 2022 tentang Standar Penilaian Pendidikan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 12 Tahun 2024 tentang Kurikulum pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah sebagaimana telah diubah dengan Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 13 Tahun 2025;', 'Panduan Pembelajaran dan Asesmen yang diterbitkan oleh Kementerian Pendidikan Dasar dan Menengah;'];
+        var POS_DASAR_JENIS = { tka: ['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 9 Tahun 2025 tentang Tes Kemampuan Akademik;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 9 Tahun 2026 tentang Perubahan atas Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 17 Tahun 2021 tentang Asesmen Nasional;'], spmb: ['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 3 Tahun 2025 tentang Sistem Penerimaan Murid Baru;', 'Petunjuk Teknis Sistem Penerimaan Murid Baru Pemerintah Kabupaten Bekasi yang berlaku untuk Tahun Ajaran {tahun};'], asesmen: ['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 12 Tahun 2025 tentang Standar Isi pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 1 Tahun 2026 tentang Standar Proses pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 21 Tahun 2022 tentang Standar Penilaian Pendidikan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;', 'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 12 Tahun 2024 tentang Kurikulum pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah sebagaimana telah diubah dengan Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 13 Tahun 2025;', 'Panduan Pembelajaran dan Asesmen yang diterbitkan oleh Kementerian Pendidikan Dasar dan Menengah;'] };
+        /* ---------- ISI OTOMATIS MENURUT NAMA KEGIATAN ---------- */
+        function posKat() {
+            var s = String((POS && (String(POS.judul || '').replace(/\{[^}]*\}/g, '').trim() || POS.kegiatan || POS.singkatan)) || '').toLowerCase();
+            var R = [['rapat', /\b(rapat|musyawarah)\b/], ['tka', /kemampuan akademik|\btka\b/], ['spmb', /\bspmb\b|\bppdb\b|penerimaan (murid|peserta didik|siswa) baru/],
+                ['mpls', /\bmpls\b|pengenalan lingkungan/], ['upacara', /\bupacara\b|\bapel\b/], ['pramuka', /pramuka|perkemahan|kemah|perjusa|persami/],
+                ['wisata', /study ?tour|karya ?wisata|wisata|outing|kunjungan/], ['lomba', /lomba|class ?meeting|porseni|pentas|perpisahan|pelepasan/],
+                ['peringatan', /peringatan|maulid|isra|hari (besar|guru|pendidikan|kartini|santri)|\bhut\b|pesantren|ramadan|ramadhan/],
+                ['asesmen', /penilaian|sumatif|asesmen|ujian|ulangan|\b(psas|psat|psaj|psts|sts|sas|sat)\b/]];
+            for (var i = 0; i < R.length; i++) if (R[i][1].test(s)) return R[i][0];
+            return s ? 'umum' : 'asesmen';
+        }
+        var POS_KAT_NAMA = { asesmen: 'Penilaian/Ujian Sekolah', tka: 'Tes Kemampuan Akademik', spmb: 'Penerimaan Murid Baru', mpls: 'MPLS', upacara: 'Upacara', pramuka: 'Kepramukaan', wisata: 'Kunjungan Belajar', lomba: 'Lomba/Pentas', peringatan: 'Peringatan Hari Besar', rapat: 'Rapat', umum: 'Kegiatan Sekolah' };
+        function posJenisBoleh(kat) { return kat === 'asesmen' ? Object.keys(POS_JENIS) : kat === 'tka' ? ['pelaksanaan', 'pengawasan'] : ['pelaksanaan']; }
+        function posKunci(j) { var c = posKat(); return c === 'asesmen' ? j : j + '@' + c; }
+        function posSingkatan(nama, kat) {
+            var tetap = { tka: 'TKA', spmb: 'SPMB', mpls: 'MPLS' };
+            if (tetap[kat]) return tetap[kat];
+            if (kat !== 'asesmen') return '';
+            var w = String(nama || '').replace(/\(.*?\)/g, '').split(/\s+/).filter(function(x) { return x && !/^(dan|di|ke|tahun)$/i.test(x); });
+            return w.length > 1 ? w.map(function(x) { return x.charAt(0); }).join('').toUpperCase() : String(nama || '').trim();
+        }
+        function posPeserta(kat) { return kat === 'spmb' ? 'calon murid' : kat === 'mpls' ? 'murid baru' : kat === 'rapat' ? 'peserta rapat' : kat === 'tka' ? 'peserta' : 'peserta didik'; }
+        var POS_BSAN = 'Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 6 Tahun 2026 tentang Budaya Sekolah Aman dan Nyaman;';
+        /* dasar: aturan khusus | alat | peringatan | catat | langkah: [uraian, pelaksana, kelengkapan, waktu, output] */
+        var POS_KAT = {
+            tka: { alat: ['Daftar peserta dan kartu login {singkatan};', 'Komputer/laptop, jaringan internet, dan listrik cadangan;', 'Ruang tes, denah, dan nomor meja;', 'Daftar hadir dan berita acara;', 'Jadwal dan tata tertib.'],
+                risiko: 'data peserta tidak valid, tes terganggu kendala teknis, dan murid kehilangan kesempatan mengikuti {singkatan}',
+                catat: ['Daftar nominasi peserta;', 'Daftar hadir peserta, proktor, dan pengawas;', 'Berita acara pelaksanaan;', 'Sertifikat Hasil TKA;', 'Laporan pelaksanaan.'],
+                steps: [['Membentuk panitia dan menetapkan proktor, teknisi, serta pengawas', [0], 'SK Panitia', 'Sesuai jadwal pusat', 'SK terbit'],
+                    ['Mendata, memverifikasi, dan mendaftarkan peserta (NISN valid)', [1, 2], 'Data Dapodik, persetujuan orang tua', 'Masa pendaftaran', 'Daftar peserta tetap'],
+                    ['Menyosialisasikan {singkatan} kepada {peserta} dan orang tua/wali', [0, 1, 2, 3], 'Bahan sosialisasi', '1 hari', 'Ketentuan dipahami'],
+                    ['Memeriksa kesiapan komputer, jaringan, dan ruang tes', [1, 2], 'Daftar periksa sarana', 'Sebelum simulasi', 'Sarana siap'],
+                    ['Mengikuti simulasi dan gladi bersih', [1, 2, 3], 'Akun dan jadwal', 'Sesuai jadwal pusat', 'Kendala teratasi'],
+                    ['Melaksanakan {singkatan} sesuai jadwal, sesi, dan tata tertib', [1, 2, 3], 'Kartu login, daftar hadir', 'Sesuai jadwal pusat', 'Tes terlaksana'],
+                    ['Mengisi berita acara dan menangani peserta susulan', [1, 2], 'Berita acara', 'Hari H', 'Pelaksanaan tercatat'],
+                    ['Membagikan hasil dan menyusun laporan', [0, 1], 'Sertifikat Hasil TKA', 'Setelah pengumuman', 'Laporan dan arsip']] },
+            spmb: { alat: ['Formulir pendaftaran;', 'Papan/media pengumuman daya tampung dan jadwal;', 'Komputer, printer, dan jaringan;', 'Map berkas dan buku pendaftaran.'],
+                risiko: 'penerimaan murid tidak objektif, transparan, dan akuntabel serta menimbulkan pengaduan masyarakat',
+                catat: ['Buku pendaftaran;', 'Hasil verifikasi berkas;', 'Berita acara penetapan;', 'Daftar calon murid yang diterima;', 'Laporan SPMB.'],
+                steps: [['Membentuk panitia {singkatan} dan menetapkan jadwal sesuai petunjuk teknis', [0], 'Juknis, SK Panitia', 'Sebelum pendaftaran', 'SK dan jadwal'],
+                    ['Mengumumkan persyaratan, jalur, jadwal, dan daya tampung', [1], 'Pengumuman', 'Sesuai juknis', 'Informasi tersebar'],
+                    ['Menerima pendaftaran {peserta}', [1, 2, 3], 'Formulir, KK, akta kelahiran', 'Sesuai juknis', 'Data pendaftar'],
+                    ['Memverifikasi berkas dan persyaratan', [1, 2], 'Berkas pendaftar', 'Sesuai juknis', 'Berkas terverifikasi'],
+                    ['Melakukan seleksi sesuai jalur penerimaan', [0, 1], 'Data terverifikasi', 'Sesuai juknis', 'Hasil seleksi'],
+                    ['Menetapkan dan mengumumkan murid yang diterima', [0, 1], 'Berita acara, SK penetapan', 'Sesuai juknis', 'Pengumuman resmi'],
+                    ['Melayani daftar ulang', [1, 2, 3], 'Daftar ulang', 'Sesuai juknis', 'Murid terdaftar'],
+                    ['Memasukkan data ke Dapodik dan menyusun laporan', [0, 1], 'Data murid baru', 'Setelah daftar ulang', 'Laporan SPMB']] },
+            mpls: { dasar: ['Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 12 Tahun 2026 tentang Masa Pengenalan Lingkungan Sekolah;', POS_BSAN],
+                alat: ['Jadwal dan materi MPLS;', 'Daftar hadir;', 'Ruang kelas, halaman, dan pengeras suara;', 'Perlengkapan P3K;', 'Formulir data murid baru.'],
+                risiko: 'murid baru sulit beradaptasi serta berpotensi terjadi perpeloncoan atau kekerasan',
+                catat: ['Daftar hadir murid baru;', 'Jadwal dan materi;', 'Dokumentasi;', 'Laporan dan evaluasi MPLS.'],
+                steps: [['Membentuk panitia MPLS dari Kepala Sekolah, guru, dan tenaga kependidikan', [0], 'SK Panitia', 'Sebelum tahun ajaran', 'SK Panitia'],
+                    ['Menyusun program, jadwal, dan materi MPLS selama 5 hari', [1, 2], 'Kalender Pendidikan', '3 hari', 'Program MPLS'],
+                    ['Menyampaikan informasi kepada orang tua/wali', [1, 2], 'Surat pemberitahuan', 'Sebelum MPLS', 'Orang tua memahami'],
+                    ['Melaksanakan MPLS di lingkungan sekolah secara ramah, tanpa perpeloncoan dan kekerasan', [1, 2, 3], 'Jadwal, materi, daftar hadir', '5 hari', 'MPLS terlaksana'],
+                    ['Memantau pelaksanaan dan menindaklanjuti aduan', [0, 1], 'Lembar pemantauan', 'Selama MPLS', 'Kegiatan aman'],
+                    ['Mengevaluasi dan menyusun laporan', [0, 1, 2], 'Dokumentasi, daftar hadir', '3 hari setelah MPLS', 'Laporan MPLS']] },
+            upacara: { dasar: ['Undang-Undang Nomor 24 Tahun 2009 tentang Bendera, Bahasa, dan Lambang Negara, serta Lagu Kebangsaan;', 'Peraturan Menteri Pendidikan dan Kebudayaan Nomor 22 Tahun 2018 tentang Pedoman Upacara Bendera di Sekolah;', POS_BSAN, 'Surat Edaran Bersama Mendikdasmen, Menteri Agama, dan Menteri Dalam Negeri Nomor 9 Tahun 2026, Nomor 3 Tahun 2026, dan Nomor 400.1/3304/SJ tentang Pelaksanaan Upacara Bendera di Satuan Pendidikan;'],
+                alat: ['Bendera Merah Putih, tiang, dan tali;', 'Naskah Pancasila, Pembukaan UUD 1945, dan doa;', 'Pengeras suara;', 'Susunan acara dan daftar petugas.'],
+                risiko: 'upacara tidak tertib dan tujuan penanaman disiplin serta semangat kebangsaan tidak tercapai',
+                catat: ['Jadwal pembina dan petugas upacara;', 'Daftar hadir;', 'Catatan amanat dan kejadian khusus.'],
+                steps: [['Menetapkan jadwal, pembina, dan petugas upacara', [0, 2], 'Jadwal petugas', '1 minggu sebelumnya', 'Petugas ditetapkan'],
+                    ['Melatih petugas upacara', [2, 3], 'Susunan acara', 'Sebelum hari H', 'Petugas siap'],
+                    ['Menyiapkan lapangan, bendera, naskah, dan pengeras suara', [2, 3], 'Perlengkapan upacara', '30 menit sebelumnya', 'Perlengkapan siap'],
+                    ['Menyiapkan barisan peserta upacara', [2, 3], 'Denah barisan', '10 menit sebelumnya', 'Barisan tertib'],
+                    ['Melaksanakan upacara sesuai tata urutan yang berlaku', [0, 2, 3], 'Susunan acara', 'Sesuai jadwal', 'Upacara khidmat'],
+                    ['Merapikan perlengkapan dan mengevaluasi petugas', [2, 3], 'Catatan evaluasi', 'Hari H', 'Bahan perbaikan']] },
+            pramuka: { dasar: ['Undang-Undang Nomor 12 Tahun 2010 tentang Gerakan Pramuka;', 'Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 12 Tahun 2024 tentang Kurikulum sebagaimana telah diubah dengan Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 13 Tahun 2025;', POS_BSAN],
+                alat: ['Proposal dan jadwal kegiatan;', 'Surat izin orang tua/wali;', 'Tenda dan perlengkapan regu;', 'Perlengkapan P3K dan nomor darurat;', 'Daftar hadir.'],
+                risiko: 'keselamatan peserta tidak terjamin dan tujuan pembinaan karakter tidak tercapai' },
+            wisata: { dasar: [POS_BSAN, 'Ketentuan Pemerintah Provinsi Jawa Barat dan Pemerintah Kabupaten Bekasi yang berlaku mengenai kegiatan di luar sekolah;'],
+                alat: ['Proposal dan jadwal;', 'Surat izin orang tua/wali;', 'Surat izin lokasi dan transportasi yang laik;', 'Daftar peserta dan pendamping;', 'Perlengkapan P3K.'],
+                risiko: 'keselamatan peserta tidak terjamin dan sekolah tidak dapat mempertanggungjawabkan kegiatan' },
+            lomba: { dasar: [POS_BSAN], alat: ['Jadwal dan petunjuk teknis;', 'Daftar peserta dan juri;', 'Format penilaian;', 'Ruang/lapangan dan pengeras suara;', 'Piagam/hadiah dan P3K.'], risiko: 'kegiatan tidak tertib dan penilaian tidak adil' },
+            peringatan: { dasar: [POS_BSAN], alat: ['Susunan acara;', 'Daftar petugas dan undangan;', 'Tempat, pengeras suara, dan dekorasi;', 'Daftar hadir.'], risiko: 'kegiatan tidak tertib dan nilai peringatan tidak tersampaikan' },
+            rapat: { dasar: [], alat: ['Surat undangan dan agenda;', 'Daftar hadir;', 'Bahan rapat;', 'Notula;', 'Proyektor/pengeras suara.'], risiko: 'keputusan tidak terdokumentasi dan tindak lanjut tidak jelas',
+                catat: ['Undangan;', 'Daftar hadir;', 'Notula dan daftar keputusan.'],
+                steps: [['Menetapkan agenda, waktu, dan peserta rapat', [0, 1], 'Program kerja', '3 hari sebelumnya', 'Agenda rapat'],
+                    ['Menyampaikan undangan dan bahan rapat', [1], 'Surat undangan', '2 hari sebelumnya', 'Undangan diterima'],
+                    ['Menyiapkan ruang, daftar hadir, dan perlengkapan', [1, 2], 'Daftar hadir', 'Hari H', 'Ruang siap'],
+                    ['Memimpin rapat sesuai agenda dan mencatat hasilnya', [0, 1, 2], 'Agenda, notula', 'Sesuai jadwal', 'Keputusan rapat'],
+                    ['Mengesahkan notula dan membagi tugas tindak lanjut', [0, 1], 'Notula', '1 hari', 'Notula sah'],
+                    ['Memantau tindak lanjut dan mengarsipkan dokumen', [0, 1], 'Daftar tindak lanjut', 'Sesuai tenggat', 'Arsip lengkap']] },
+            umum: { dasar: [POS_BSAN], alat: ['Proposal dan jadwal;', 'Daftar hadir;', 'Sarana sesuai kebutuhan kegiatan;', 'Perlengkapan P3K.'], risiko: 'kegiatan tidak tertib dan tidak dapat dipertanggungjawabkan' }
+        };
+        var POS_STEPS_UMUM = [
+            ['Menyusun rencana/proposal {kegiatan}: tujuan, jadwal, peserta, dan anggaran', [1, 2], 'Program kerja, RKAS', '1 minggu', 'Proposal'],
+            ['Menyetujui rencana dan menetapkan SK Panitia', [0], 'Proposal', '2 hari', 'SK Panitia'],
+            ['Menyampaikan pemberitahuan dan meminta izin orang tua/wali bila diperlukan', [1, 2], 'Surat pemberitahuan/izin', '1 minggu sebelumnya', 'Persetujuan orang tua'],
+            ['Menyiapkan tempat, perlengkapan, petugas, dan pengamanan', [1, 2, 3], 'Daftar periksa', 'Sebelum hari H', 'Perlengkapan siap'],
+            ['Melaksanakan {kegiatan} secara tertib, aman, dan bebas dari kekerasan', [1, 2, 3], 'Susunan acara, daftar hadir', 'Sesuai jadwal', 'Kegiatan terlaksana'],
+            ['Mengevaluasi serta menyusun laporan dan pertanggungjawaban', [0, 1], 'Daftar hadir, dokumentasi, bukti belanja', '3 hari setelahnya', 'Laporan']
+        ];
+        function posDasar(kat) {
+            var awal = ['Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional;', 'Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022;'];
+            var akhir = (kat === 'asesmen' || !kat) ? 'Kalender Pendidikan Tahun Pelajaran {tahun} dan Surat Keputusan Panitia {kegiatan} {sekolah}.' : 'Kalender Pendidikan Tahun Pelajaran {tahun} dan Program Kerja {sekolah}.';
+            var isi = (POS_KAT[kat] && POS_KAT[kat].dasar) || POS_DASAR_JENIS[kat] || (POS_KAT[kat] ? [] : POS_DASAR_JENIS.asesmen);
             return awal.concat(isi, akhir).join('\n');
+        }
+        function posTplKat(T, j) {
+            var c = posKat(), K = POS_KAT[c]; if (!K) return T;
+            T.dasar = posDasar(c);
+            T.alat = K.alat.join('\n');
+            T.peringatan = 'Apabila POS ini tidak dilaksanakan, ' + K.risiko + '.';
+            T.catat = (K.catat || ['Proposal/rencana kegiatan;', 'Daftar hadir;', 'Dokumentasi;', 'Laporan kegiatan.']).join('\n');
+            T.kualif = ['Kepala Sekolah;', 'Panitia/petugas yang ditetapkan oleh Kepala Sekolah;', 'Memahami prosedur dan tata tertib {kegiatan};', 'Mampu mengelola administrasi dan keselamatan kegiatan.'].join('\n');
+            T.kait = ['POS Penyusunan Kalender Pendidikan', 'POS Administrasi dan Pelaporan Kegiatan'].join('\n');
+            if (j === 'pelaksanaan') T.steps = (K.steps || POS_STEPS_UMUM).map(function(s) { return { u: s[0], p: s[1].slice(), k: s[2], w: s[3], o: s[4] }; });
+            return T;
         }
         function posTpl(j) {
             var jn = POS_JENIS[j] || POS_JENIS.pelaksanaan;
             var kait = Object.keys(POS_JENIS).filter(function(x) { return x !== j && !POS_JENIS[x].doc; }).map(function(x) { return 'POS ' + POS_JENIS[x].n + ' {kegiatan}'; });
             kait.push('POS Penyusunan Kalender Pendidikan');
-            return {
+            return posTplKat({
                 tujuan: 'POS ini disusun sebagai pedoman kerja bagi {sekolah} dalam ' + jn.aksi + ' Tahun Pelajaran {tahun} Semester {semester} agar berjalan tertib, objektif, transparan, akuntabel, dan sesuai dengan ketentuan peraturan perundang-undangan.',
-                dasar: posDasar(POS && POS.preset),
+                dasar: posDasar('asesmen'),
                 kualif: ['Kepala Sekolah;', 'Panitia {singkatan} yang ditetapkan dengan Surat Keputusan;', 'Guru/pengawas yang memahami tata tertib dan prosedur {singkatan};', 'Mampu mengoperasikan administrasi dan perangkat pendukung.'].join('\n'),
                 kait: kait.join('\n'),
                 alat: ['SK Panitia dan jadwal {singkatan};', 'Denah ruang, kartu peserta, dan nomor meja;', 'Naskah soal, lembar jawaban, daftar hadir, dan berita acara;', 'Alat tulis, ruang, dan jam dinding;', 'Komputer/printer dan perangkat pendukung.'].join('\n'),
                 peringatan: 'Apabila POS ini tidak dilaksanakan, {singkatan} berpotensi berjalan tidak tertib dan tidak objektif, hasil penilaian tidak dapat dipertanggungjawabkan, serta pengolahan nilai dan rapor menjadi terlambat.',
                 catat: ['Berita acara pelaksanaan;', 'Daftar hadir {peserta} dan panitia;', 'Rekapitulasi nilai;', 'Laporan pelaksanaan {singkatan};', 'Arsip dokumen {singkatan} Tahun Pelajaran {tahun}.'].join('\n'),
                 steps: (POS_STEPS[j] || POS_STEPS.pelaksanaan).map(function(s) { return { u: s[0], p: s[1].slice(), k: s[2], w: s[3], o: s[4] }; })
-            };
+            }, j);
         }
         function posT(j) {
-            j = j || POS.jenis; if (!POS.t[j]) POS.t[j] = posTpl(j);
-            /* dasar hukum bawaan (lama/baru) ikut kegiatan; yang sudah diedit pengguna tidak diubah */
-            if ([POS_DASAR_LAMA, posDasar('PSAS'), posDasar('TKA'), posDasar('SPMB')].indexOf(POS.t[j].dasar) > -1) POS.t[j].dasar = posDasar(POS.preset);
-            return POS.t[j];
+            j = j || POS.jenis; var key = posKunci(j); if (!POS.t[key]) POS.t[key] = posTpl(j);
+            /* dasar hukum bawaan versi lama diperbarui; yang sudah diedit pengguna tidak diubah */
+            if (key === j && [POS_DASAR_LAMA, posDasar('tka'), posDasar('spmb')].indexOf(POS.t[key].dasar) > -1) POS.t[key].dasar = posDasar('asesmen');
+            return POS.t[key];
         }
         function posLoad() {
             var s = null; try { s = JSON.parse(localStorage.getItem('posState')); } catch (e) {}
@@ -7617,7 +7721,7 @@ function fitJadwal() {
             zip.file('word/media/kop.' + ext, m[2] || '', { base64: true, createFolders: false });
             return zip;
         }
-        function posFileName(j) { if (POS_JENIS[j].doc) return ('POS_' + (POS.singkatan || 'Kegiatan') + '_Lengkap_' + String(POS.tahun)).replace(/[^\w\-]+/g, '-') + '.docx'; return ('POS_' + POS_JENIS[j].n.replace(/&/g, 'dan') + '_' + (POS.singkatan || 'Kegiatan') + '_' + String(POS.tahun).replace('/', '-')).replace(/[^\w\-]+/g, '_').replace(/_+/g, '_') + '.docx'; }
+        function posFileName(j) { if (POS_JENIS[j].doc) return ('POS_' + (POS.singkatan || POS.kegiatan || 'Kegiatan') + '_Lengkap_' + String(POS.tahun)).replace(/[^\w\-]+/g, '-') + '.docx'; return ('POS_' + POS_JENIS[j].n.replace(/&/g, 'dan') + '_' + (POS.singkatan || POS.kegiatan || 'Kegiatan') + '_' + String(POS.tahun).replace('/', '-')).replace(/[^\w\-]+/g, '_').replace(/_+/g, '_') + '.docx'; }
         var POS_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
         window.posWord = function() {
             if (typeof JSZip === 'undefined') return dnNote('Pustaka belum siap', 'Periksa koneksi internet lalu muat ulang halaman.', 'error');
@@ -7628,7 +7732,7 @@ function fitJadwal() {
         };
         window.posWordAll = function() {
             if (typeof JSZip === 'undefined') return dnNote('Pustaka belum siap', 'Periksa koneksi internet lalu muat ulang halaman.', 'error');
-            posSave(); var all = new JSZip(), keys = Object.keys(POS_JENIS);
+            posSave(); var all = new JSZip(), keys = posJenisBoleh(posKat());
             Promise.all(keys.map(function(j) { return posBuild(j).then(function(z) { return z.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }); }).then(function(u) { all.file(posFileName(j), u); }); }))
                 .then(function() { return all.generateAsync({ type: 'blob' }); })
                 .then(function(bl) { downloadBlob(bl, 'POS_' + (POS.singkatan || 'Kegiatan') + '_' + String(POS.tahun).replace('/', '-') + '_Lengkap.zip'); dnNote('ZIP diunduh', keys.length + ' berkas POS Word ada di dalam ZIP.'); })
@@ -7834,7 +7938,7 @@ function fitJadwal() {
         function posFillInputs() {
             document.querySelectorAll('#posPanel [data-pk]').forEach(function(e) { if (e.type === 'checkbox') e.checked = posGet(e.dataset.pk) !== false && !!posGet(e.dataset.pk); else e.value = posGet(e.dataset.pk); });
             var lk = !!POS_JENIS[POS.jenis].doc; document.querySelectorAll('#posPanel [data-sec]').forEach(function(e) { var on = e.dataset.sec === 'lk' ? lk : !lk; e.classList.toggle('d-none', !on); });
-            posStepsUI(); posKopNoteUI();
+            posStepsUI(); posKopNoteUI(); posKatUI();
         }
         function posPanel() {
             var f = function(l, k, t, ph) { return '<div class="kp-fg"><label>' + l + '</label><input type="' + (t || 'text') + '" data-pk="' + k + '" placeholder="' + (ph || '') + '"></div>'; };
@@ -7844,7 +7948,7 @@ function fitJadwal() {
                 '<details open><summary>📌 Jenis POS &amp; Kegiatan</summary><div class="kp-dc">' +
                 '<div class="kp-fg"><label>Jenis POS</label><select data-pk="jenis">' + opt(POS_JENIS, function(k, v) { return v.n; }) + '</select></div>' +
                 '<div class="kp-fg"><label>Pilihan Kegiatan</label><select data-pk="preset">' + opt(POS_PRESET, function(k, v) { return k + ' - ' + v.k; }) + '<option value="CUSTOM">Kegiatan lain (ketik sendiri)</option></select></div>' +
-                f('Nama Kegiatan', 'kegiatan', 'text', 'Cth: Penilaian Sumatif Akhir Semester') + f('Singkatan', 'singkatan', 'text', 'Cth: SAS') + f('Sebutan Peserta', 'peserta', 'text', 'peserta didik') + f('Tahun Pelajaran', 'tahun') +
+                f('Nama Kegiatan', 'kegiatan', 'text', 'Cth: Upacara Bendera, MPLS, Perjusa') + '<p class="kp-note mb-2" id="posKatNote"></p>' + f('Singkatan', 'singkatan', 'text', 'Cth: SAS') + f('Sebutan Peserta', 'peserta', 'text', 'peserta didik') + f('Tahun Pelajaran', 'tahun') +
                 '<div class="kp-fg"><label>Semester</label><select data-pk="semester"><option>Ganjil</option><option>Genap</option></select></div>' +
                 f('Judul POS (kosongkan = otomatis)', 'judul', 'text', 'Cth: PELAKSANAAN {KEGIATAN} ({SINGKATAN})') + '</div></details>' +
                 '<details><summary>🗂️ Identitas Dokumen</summary><div class="kp-dc">' + f('Nomor POS', 'nomor', 'text', 'Cth: 421.2/POS-01/SDN.MB01/2026') + f('Tanggal Pembuatan', 'tBuat', 'date') + f('Tanggal Revisi', 'tRevisi', 'date') + f('Tanggal Efektif', 'tEfektif', 'date') + f('Tempat Penetapan (Kota)', 'tempat') + f('Titimangsa (Tanggal Tanda Tangan)', 'tTtd', 'date') + '</div></details>' +
@@ -7856,6 +7960,18 @@ function fitJadwal() {
                 '<details data-sec="n"><summary>👥 Nama Pelaksana (kolom bagan)</summary><div class="kp-dc">' + f('Pelaksana 1', 'roles.0') + f('Pelaksana 2', 'roles.1') + f('Pelaksana 3', 'roles.2') + f('Pelaksana 4', 'roles.3') + '</div></details>' +
                 '<details open data-sec="n"><summary>🧭 Langkah Prosedur</summary><div class="kp-dc"><div id="posSteps"></div><button type="button" class="kp-btn kp-btn-add" onclick="posStepAdd()">➕ Tambah Langkah</button></div></details>' +
                 '<div class="kp-bg"><button type="button" class="kp-btn kp-btn-sk" onclick="posWord()">📄 Unduh Word (.docx) F4</button><button type="button" class="kp-btn kp-btn-sk" onclick="posWordAll()">🗜️ Unduh Semua Jenis POS (ZIP)</button><button type="button" class="kp-btn kp-btn-print" onclick="posPrint()">🖨️ Cetak / PDF (F4)</button><button type="button" class="kp-btn kp-btn-print" onclick="posRefreshSK()">🔄 Ambil Ulang dari Data SK</button><button type="button" class="kp-btn kp-btn-reset" onclick="posReset()">♻️ Kembalikan Redaksi Standar</button></div>';
+        }
+        function posKatUI() {
+            var c = posKat(), boleh = posJenisBoleh(c), sel = document.querySelector('#posPanel [data-pk="jenis"]'), e = document.getElementById('posKatNote');
+            if (sel) [].forEach.call(sel.options, function(o) { o.disabled = boleh.indexOf(o.value) < 0; });
+            if (e) e.textContent = 'Isi otomatis: ' + POS_KAT_NAMA[c] + '. Dasar hukum, peralatan, dan langkah mengikuti nama kegiatan.';
+        }
+        /* dipanggil saat nama/judul kegiatan berubah */
+        function posSesuaikan(k) {
+            var c = posKat();
+            if (k === 'kegiatan') { if (!POS.sgManual) POS.singkatan = posSingkatan(POS.kegiatan, c); POS.peserta = posPeserta(c); }
+            if (posJenisBoleh(c).indexOf(POS.jenis) < 0) POS.jenis = 'pelaksanaan';
+            posFillInputs();
         }
         function posStepsUI() {
             var T = posT(), box = document.getElementById('posSteps'); if (!box) return;
@@ -7890,7 +8006,7 @@ function fitJadwal() {
         };
         window.posRefreshSK = function() { if (!ensureSKData()) return dnNote('Data SK belum termuat', 'Buka menu Data SK Panitia terlebih dahulu.', 'info'); posFillSK(true); posSave(); posFillInputs(); posRender(); dnNote('Diperbarui', 'Nama pejabat dan kota diambil ulang dari Data SK. Kop surat mengikuti menu Data Sekolah.'); };
         window.posReset = function() {
-            var go = function() { POS.t[POS.jenis] = posTpl(POS.jenis); posSave(); posFillInputs(); posRender(); };
+            var go = function() { POS.t[posKunci(POS.jenis)] = posTpl(POS.jenis); posSave(); posFillInputs(); posRender(); };
             if (typeof Swal === 'undefined') return go();
             Swal.fire({ title: 'Kembalikan redaksi standar?', text: 'Seluruh redaksi dan langkah pada jenis POS ini kembali ke bawaan.', icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, kembalikan', cancelButtonText: 'Batal' }).then(function(x) { if (x.isConfirmed) go(); });
         };
@@ -7920,9 +8036,12 @@ function fitJadwal() {
                     var e = ev.target;
                     if (e.dataset.pk) {
                         var k = e.dataset.pk;
-                        if (k === 'preset') { if (e.value !== 'CUSTOM' && POS_PRESET[e.value]) { var pr = POS_PRESET[e.value]; POS.kegiatan = pr.k; POS.singkatan = pr.s; POS.peserta = pr.p; } POS.preset = e.value; posSave(); posFillInputs(); posRender(); return; }
+                        if (k === 'preset') { if (e.value !== 'CUSTOM' && POS_PRESET[e.value]) { var pr = POS_PRESET[e.value]; POS.kegiatan = pr.k; POS.singkatan = pr.s; POS.peserta = pr.p; POS.sgManual = false; POS.judul = ''; } POS.preset = e.value; if (posJenisBoleh(posKat()).indexOf(POS.jenis) < 0) POS.jenis = 'pelaksanaan'; posSave(); posFillInputs(); posRender(); return; }
                         if (k === 'jenis') { POS.jenis = e.value; POS.judul = ''; if (POS_JENIS[e.value].doc && POS.preset === 'SAS') { var pp = POS_PRESET.PSAS; POS.preset = 'PSAS'; POS.kegiatan = pp.k; POS.singkatan = pp.s; POS.peserta = pp.p; } posSave(); posFillInputs(); posRender(); return; }
+                        var katLama = posKat();
                         posSet(k, e.type === 'checkbox' ? e.checked : e.value);
+                        if (k === 'singkatan') POS.sgManual = !!e.value;
+                        if (k === 'kegiatan' || (k === 'judul' && posKat() !== katLama)) posSesuaikan(k);
                         if (k === 'kegiatan' || k === 'singkatan' || k === 'peserta') { POS.preset = 'CUSTOM'; var ps = pn.querySelector('[data-pk="preset"]'); if (ps) ps.value = 'CUSTOM'; }
                         if (k.indexOf('roles.') === 0 && ev.type === 'change') posStepsUI();
                         posSave(); posRender();
