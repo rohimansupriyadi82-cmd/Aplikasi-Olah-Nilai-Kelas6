@@ -7511,15 +7511,17 @@ function fitJadwal() {
             ] });
             M.push({ k: 'p', t: '', sz: 6 });
             M.push({ k: 'tbl', w: [87.5, 87.5], sz: 10, rows: [
-                [H('TUJUAN', 2), { vm: 'x' }],
-                [{ l: posList(T.tujuan, false), span: 2 }, { vm: 'x' }],
-                [H('DASAR HUKUM'), H('KUALIFIKASI PELAKSANA')],
-                [{ l: posList(T.dasar, true) }, { l: posList(T.kualif, true) }],
-                [H('KETERKAITAN'), H('PERALATAN / PERLENGKAPAN')],
-                [{ l: posList(T.kait, true) }, { l: posList(T.alat, true) }],
-                [H('PERINGATAN'), H('PENCATATAN DAN PENDATAAN')],
-                [{ l: posList(T.peringatan, false) }, { l: posList(T.catat, true) }]
-            ].map(function(r) { return r.filter(function(c) { return c.vm !== 'x'; }); }) });
+                [H('TUJUAN', 2)],
+                [{ l: posList(T.tujuan, false), span: 2 }],
+                [H('DASAR HUKUM', 2)],
+                [{ l: posList(T.dasar, true), span: 2 }],
+                [H('KUALIFIKASI PELAKSANA'), H('KETERKAITAN')],
+                [{ l: posList(T.kualif, true) }, { l: posList(T.kait, true) }],
+                [H('PERALATAN / PERLENGKAPAN'), H('PENCATATAN DAN PENDATAAN')],
+                [{ l: posList(T.alat, true) }, { l: posList(T.catat, true) }],
+                [H('PERINGATAN', 2)],
+                [{ l: posList(T.peringatan, false), span: 2 }]
+            ] });
             M.push({ k: 'br' });
             M.push({ k: 'p', t: 'URAIAN PROSEDUR', al: 'c', b: 1, sz: 12, sa: 1 });
             M.push({ k: 'p', t: nm.toUpperCase(), al: 'c', b: 1, sz: 11, sa: 6 });
@@ -7531,10 +7533,10 @@ function fitJadwal() {
             T.steps.forEach(function(s, i) {
                 var r = [{ l: String(i + 1), al: 'c' }, { l: posTok(s.u), al: 'l' }];
                 for (var x = 0; x < 4; x++) r.push({ l: (s.p || []).indexOf(x) > -1 ? '\u25cf' : '', al: 'c', va: 1 });
-                r.push({ l: posTok(s.k) }, { l: posTok(s.w) }, { l: posTok(s.o) }, { l: '' });
+                r.push.apply(r, [s.k, s.w, s.o].map(function(v) { v = posTok(v); return { l: v.charAt(0).toUpperCase() + v.slice(1) }; })); r.push({ l: '' });
                 rows.push(r);
             });
-            M.push({ k: 'tbl', w: [8, 43, 14, 14, 14, 14, 22, 16, 21, 9], sz: 9, hdr: 2, rows: rows });
+            M.push({ k: 'tbl', w: [8, 40, 14, 14, 14, 14, 22, 20, 20, 9], sz: 9, hdr: 2, rows: rows });
             M.push({ k: 'p', t: '\u25cf  = pelaksana kegiatan', sz: 8.5, sb: 3, sa: 8, i: 1 });
             var kota = POS.tempat || '..............', tg = posTgl(POS.tTtd) || '..............';
             var sigL = ['', 'Disusun oleh,', POS.penyusun.jab + ',', '', '', '', { t: posDots(POS.penyusun.nama, 30), b: 1, u: 1 }, 'NIP. ' + posDots(POS.penyusun.nip, 22)];
