@@ -1,12 +1,20 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aplikasi Nilai Kelulusan ImanGrade 7</title>
-<script>window.addEventListener('error',function(ev){var t=ev.target,u=t&&(t.src||t.href);if(!u||!/\.(js|css)$/.test(u))return;var d=document.getElementById('hilang');if(!d){d=document.createElement('div');d.id='hilang';d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#b00020;color:#fff;padding:12px;font:16px sans-serif';d.textContent='Berkas belum terunggah: ';document.documentElement.appendChild(d)}d.textContent+=u.split('/').pop()+'  '},true)</script><link rel="stylesheet" href="style.css?v=15"></head><body>
-<div id="lgn"></div>
-<div id="app"><nav id="sb"></nav><div id="mw"><header id="tb"></header><main id="main"></main></div></div><footer id="ft"></footer>
-<script src="xlsx.js?v=15"></script><script src="qrcode.js?v=15"></script><script src="app.js?v=15"></script><script src="menu-ujian.js?v=10"></script><script src="html2canvas.js?v=15"></script>
-<script src="jspdf.js?v=15"></script>
-<script src="jszip.js?v=15"></script>
-<script src="pdf.js?v=15"></script>
-<script src="pdf-worker.js?v=15"></script>
+<title>Aplikasi Olah Nilai Kelas 6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#e8f0fb;color:#16264a}
+#app{display:flex;height:100vh}#sb{width:230px;background:#0a2a7a;color:#fff;padding:12px;overflow:auto;flex:none}
+#sb h4{margin:14px 6px 6px;font-size:12px;opacity:.7}#sb button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:9px 10px;border-radius:8px;cursor:pointer}#sb button.on{background:#1f6fe5}
+#main{flex:1;overflow:auto;padding:18px}button,input,select,textarea{font:inherit}
+.btn{padding:8px 14px;border:0;border-radius:8px;background:#1f6fe5;color:#fff;cursor:pointer;margin:0 8px 8px 0}
+.wrap{overflow:auto}table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #c9d8f0;padding:6px 8px}th{background:#dbe7fb}
+td input{width:72px;padding:4px}td input.t{width:150px}label{display:block;margin:0 0 8px}label input,textarea{width:100%;max-width:460px;padding:7px}
+.doc{background:#fff;color:#000;max-width:760px;margin:0 auto 16px;padding:40px;font:15px "Times New Roman",serif}.doc h3{text-align:center;margin:4px}.ttd{margin:36px 0 0 auto;width:260px}
+@media(max-width:700px){#app{display:block;height:auto}#sb{width:auto}}
+@media print{#sb,.no{display:none!important}#app{display:block;height:auto}#main{padding:0;overflow:visible}body{background:#fff}.doc{break-after:page;padding:0;margin:0 auto}.doc:last-child{break-after:auto}}
+</style></head><body>
+<div id="app"><nav id="sb"></nav><main id="main"></main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="app.js?v=20"></script><script src="menu-ujian.js?v=10"></script>
 </body></html>
