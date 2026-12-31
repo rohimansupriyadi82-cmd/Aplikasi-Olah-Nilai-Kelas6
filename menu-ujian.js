@@ -44,3 +44,51 @@
   if(cur.indexOf('uj_')==0) openG=G.find(function(g){return g.i&&g.i.some(function(x){return x[0]==cur})}).t;
   menu(); if(cur.indexOf('uj_')==0) r();
 })();
+
+/* Tombol "No. Peserta Otomatis" di Master Data > Data Peserta Didik */
+(function(){
+  var KUNCI='p6_nopes', F=[['th','Tahun',2,'26'],['prov','Kode Provinsi',2,'02'],['rayon','Kode Rayon',2,''],['skl','Kode Sekolah',3,'064'],['awal','No. Urut Awal',3,'001']];
+  function pad(v,n){ v=String(v); while(v.length<n) v='0'+v; return v; }
+  function panel(){
+    var s={}; try{ s=JSON.parse(localStorage.getItem(KUNCI))||{}; }catch(e){}
+    var d=document.createElement('div'); d.id='npm'; d.style.cssText='border:1px solid #9db7e8;background:#f2f6ff;border-radius:10px;padding:14px;margin:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end';
+    d.innerHTML=F.map(function(f){ return '<label style="font-size:13px">'+f[1]+'<br><input data-k="'+f[0]+'" inputmode="numeric" maxlength="'+f[2]+'" style="width:110px;padding:8px"></label>'; }).join('')+
+      '<label style="font-size:13px">Pemisah<br><select data-k="sep" style="padding:8px"><option value="-">Strip (-)</option><option value="">Tanpa pemisah</option></select></label>'+
+      '<label style="font-size:13px;padding-bottom:8px"><input type="checkbox" data-k="abjad"> Urut abjad nama</label>'+
+      '<button type="button" style="padding:9px 18px;border:0;border-radius:8px;background:#1f6feb;color:#fff;cursor:pointer">Isi Sekarang</button><div style="width:100%;font-size:13px"></div>';
+    var q=function(k){ return d.querySelector('[data-k="'+k+'"]'); };
+    F.forEach(function(f){ q(f[0]).value=s[f[0]]!=null?s[f[0]]:f[3]; });
+    q('sep').value=s.sep!=null?s.sep:'-'; q('abjad').checked=!!s.abjad;
+    function isi(){ var o={sep:q('sep').value,abjad:q('abjad').checked}; F.forEach(function(f){ o[f[0]]=q(f[0]).value.trim(); }); return o; }
+    function kurang(o){ return F.filter(function(f){ return !/^\d+$/.test(o[f[0]]); }).map(function(f){ return f[1]; }); }
+    function nomor(o,i){ return [pad(o.th,2),pad(o.prov,2),pad(o.rayon,2),pad(o.skl,3),pad((parseInt(o.awal,10)||1)+i,3)].join(o.sep); }
+    function contoh(){ var o=isi(), k=kurang(o); d.lastChild.textContent=k.length?'Lengkapi (angka): '+k.join(', '):'Contoh: '+nomor(o,0)+', '+nomor(o,1)+', dst.'; }
+    d.addEventListener('input',contoh); d.addEventListener('change',contoh); contoh();
+    d.querySelector('button').onclick=function(){
+      var o=isi(), k=kurang(o); if(k.length){ alert('Isi dulu dengan angka: '+k.join(', ')); return; }
+      var S; try{ S=JSON.parse(localStorage.getItem('p6')); }catch(e){}
+      var sis=(S&&S.sis)||[]; if(!sis.length){ alert('Data peserta didik masih kosong.'); return; }
+      var urut=sis.slice(); if(o.abjad) urut.sort(function(a,b){ return String(a.nama||'').localeCompare(String(b.nama||''),'id'); });
+      var lama=sis.filter(function(x){ return x.np; }).length;
+      if(!confirm('Isi nomor peserta untuk '+sis.length+' peserta didik?'+(lama?'\n'+lama+' nomor yang sudah ada akan diganti.':''))) return;
+      urut.forEach(function(x,i){ x.np=nomor(o,i); });
+      localStorage.setItem(KUNCI,JSON.stringify(o)); localStorage.setItem('p6',JSON.stringify(S)); location.reload();
+    };
+    return d;
+  }
+  function pasang(){
+    var main=document.getElementById('main'); if(!main || document.getElementById('npb')) return;
+    var eks=[].find.call(main.querySelectorAll('button'),function(b){ return b.textContent.trim()=='Ekspor Excel'; });
+    if(!eks || main.textContent.indexOf('Data Peserta Didik')<0) return;
+    var b=document.createElement('button'); b.type='button'; b.id='npb'; b.className=eks.className; b.textContent='Otomatis Nomor';
+    b.style.cssText='background:#fff;color:#d00000;border:2px solid #e00000;margin-right:8px';
+    b.onclick=function(){
+      var p=document.getElementById('npm'); if(p){ p.remove(); return; }
+      var bar=eks.parentElement, baris=bar.querySelector('h1,h2,h3')?bar:(bar.parentElement!==main?bar.parentElement:bar);
+      baris.insertAdjacentElement('afterend',panel());
+    };
+    var tpl=[].find.call(main.querySelectorAll('button'),function(x){ return x.textContent.trim()=='Template Excel'; });
+    (tpl||eks).insertAdjacentElement('beforebegin',b);
+  }
+  new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true}); pasang();
+})();
