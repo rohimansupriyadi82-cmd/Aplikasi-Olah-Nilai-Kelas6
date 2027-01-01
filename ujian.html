@@ -2449,6 +2449,7 @@ input[readonly] { background:#eef2f8 !important; color:#44546a !important; }
 @media print{ .ax-top,.ax-wave,.ax-side-swoosh{display:none !important} }
 @media (prefers-reduced-motion:reduce){ .ax-tile,.ax-tile:hover{transition:none;transform:none} }
 </style>
+<script src="kop.js?v=1"></script>
 </head>
 <body>
     <noscript><div style="padding:24px;text-align:center;font-family:sans-serif">Aplikasi ini membutuhkan JavaScript. Silakan aktifkan JavaScript pada browser Anda.</div></noscript>
@@ -5223,7 +5224,7 @@ function fitJadwal() {
                     
                     var cardClass = 'kartu-b2' + (noFoto ? ' tanpa-foto' : '') + (noJadwal ? ' tanpa-jadwal' : '') + (kartuTema ? ' kt-' + kartuTema : '');
 
-                    html += '<div class="'+cardClass+'">'+wmHtml+getKartuOrnamentSVG(kartuTema)+'<div class="card-left"><div class="left-header"><div class="left-logo">'+logoHtml+'</div><div class="left-kop"><div class="kop-instansi">'+escapeHTML(s.instansi)+'</div><div class="kop-dinas">'+escapeHTML(s.dinas)+'</div><div class="kop-nama">'+escapeHTML(s.nama)+'</div><div class="kop-alamat">'+escapeHTML(s.alamat)+'</div></div><div class="left-barcode"><img src="'+qrLocal(siswa.nisn)+'"></div></div>' +
+                    html += '<div class="'+cardClass+'">'+wmHtml+getKartuOrnamentSVG(kartuTema)+'<div class="card-left"><div class="left-header">'+KOPSD.html('flex:1;min-width:0;width:auto')+'<div class="left-barcode"><img src="'+qrLocal(siswa.nisn)+'"></div></div>' +
                         '<div class="left-title"><div class="judul-1">'+escapeHTML(s.judul1)+'</div><div class="judul-2">'+escapeHTML(s.judul2)+'</div><div class="judul-3">'+escapeHTML(s.judul3)+'</div></div>' +
                         '<div class="left-bio">' +
                         '<div class="bio-row"><div class="bio-label">No. Peserta</div><div class="bio-colon">:</div><div class="bio-value">'+escapeHTML(siswa.no_peserta)+'</div></div>' +
@@ -5999,10 +6000,7 @@ function fitJadwal() {
             }).join('');
 
             var html =
-            '<div class="page-f4"><div class="sk-header-container">' + logoHtml + '<div class="sk-kop-text">' +
-                '<div class="sk-kop-1">' + escapeHTML(dbSK.instansi || '') + '</div><div class="sk-kop-2">' + escapeHTML(dbSK.dinas || '') + '</div>' +
-                '<div class="sk-kop-3">' + escapeHTML(dbSK.sekolah || '') + '</div><div class="sk-kop-4">' + escapeHTML(dbSK.kecamatan || '') + '</div>' +
-                '<div class="sk-kop-5">' + escapeHTML(dbSK.alamat || '') + '</div><div class="sk-kop-6">' + escapeHTML(dbSK.email || '') + '</div></div></div>' +
+            '<div class="page-f4">' + KOPSD.html('margin-bottom:4mm') +
             '<div class="sk-title">KEPUTUSAN KEPALA ' + escapeHTML(dbSK.sekolah || 'SEKOLAH') + '<br>NOMOR : ' + escapeHTML(dbSK.nomor || '......................') + '<br>TENTANG<br>' + fx(T.kegiatan) + '<br>TAHUN PELAJARAN ' + escapeHTML(T.tahun) + '</div>' +
             '<table class="sk-body-table">' +
                 '<tr><td class="sk-col-1">Menimbang</td><td class="sk-col-2">:</td><td class="sk-col-3">' + list(T.menimbang, true) + '</td></tr>' +
@@ -7105,6 +7103,7 @@ function fitJadwal() {
         }
         function dots(v, n) { v = String(v == null ? '' : v).trim(); return v ? escapeHTML(v) : new Array(n || 30).join('.'); }
         function adKop() {
+            return KOPSD.html('margin-bottom:4mm');
             var k = dbSK || {};
             return '<div class="ad-kop">' + (k.logo ? '<img src="' + escapeHTML(k.logo) + '" class="ad-kop-logo" alt="">' : '') +
                 '<div class="ad-kop-text"><div class="ad-k1">' + escapeHTML(k.instansi || '') + '</div><div class="ad-k2">' + escapeHTML(k.dinas || '') + '</div>' +
@@ -7636,6 +7635,7 @@ function fitJadwal() {
             } else e.innerHTML = 'Kop memakai gambar. Pilih <b>Kop dari Data Sekolah</b> agar mengikuti data master.';
         }
         function posKopSrc() {
+            if (!posKopIsCustom()) return { d: KOPSD.buat(), w: 1994, h: 320 };
             if (posNeedSek() && !posKopIsCustom() && POS_SEK.d) return { d: POS_SEK.d, w: POS_SEK.w, h: POS_SEK.h };
             if (POS.kopMode !== 'sekolah' && POS.kopCustom && POS.kopCustom.d) return POS.kopCustom;
             return { d: POS_KOP, w: POS_KOP_W, h: POS_KOP_H };

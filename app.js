@@ -56,7 +56,7 @@ V.sekolah=()=>`<div class="card f"><b>Profil Sekolah</b><div class="g2">${fi('na
 <div class="card f"><b>Identitas Kepala Sekolah</b><div class="g2">${fi('kepsek','Nama Kepala Sekolah')}${fi('nip','NIP Kepala Sekolah')}${fi('kota','Kota Penerbitan')}${fi('operator','Nama Operator')}</div></div>
 <div class="card f"><b>Penomoran Surat (Universal)</b><p>Satu nomor untuk semua dokumen resmi (SKL, SKKB, Transkrip, NISN).</p>${fi('nosurat','Nomor Surat Kelulusan')}<div class="g2">${fi('tglsurat','Tanggal Surat','date')}${fi('tglijz','Titi Mangsa Ijazah','date')}</div></div>
 <div class="card f"><b>Muatan Lokal</b> <small>(kosongkan jika tidak dipakai — kolom nilai otomatis menyesuaikan)</small><div class="g2">${[0,1,2].map(i=>`<div><label>Muatan Lokal ${i+1}</label><input value="${e(S.sch.ml[i])}" oninput="S.sch.ml[${i}]=this.value;calcMP();save()"></div>`).join('')}</div></div>
-<div class="card f"><b>Status Sekolah & Logo</b><br><small>Negeri di Kab./Kota Bekasi memakai logo Bekasi otomatis. Swasta atau daerah lain dapat unggah logo sendiri.</small><div class="g2"><div><label>Status Sekolah</label><select onchange="S.sch.status=this.value;save();r()"><option>Negeri</option><option ${S.sch.status=='Swasta'?'selected':''}>Swasta</option></select></div><div style="display:flex;gap:12px;align-items:center"><img alt="Logo" src="${logoKunci()?IMG.kab:S.sch.logo||IMG.kab}" style="height:70px">${logoKunci()?'<small>Logo Kab. Bekasi terkunci otomatis.</small>':`<div><label>Unggah logo</label><input type="file" accept="image/*" onchange="logo(this.files[0])"></div>`}</div></div></div>`;
+${kopEditor()}<div class="card f"><b>Status Sekolah & Logo</b><br><small>Negeri di Kab./Kota Bekasi memakai logo Bekasi otomatis. Swasta atau daerah lain dapat unggah logo sendiri.</small><div class="g2"><div><label>Status Sekolah</label><select onchange="S.sch.status=this.value;save();r()"><option>Negeri</option><option ${S.sch.status=='Swasta'?'selected':''}>Swasta</option></select></div><div style="display:flex;gap:12px;align-items:center"><img alt="Logo" src="${logoKunci()?IMG.kab:S.sch.logo||IMG.kab}" style="height:70px">${logoKunci()?'<small>Logo Kab. Bekasi terkunci otomatis.</small>':`<div><label>Unggah logo</label><input type="file" accept="image/*" onchange="logo(this.files[0])"></div>`}</div></div></div>`;
 let q='';
 const FS=[['np','Nomor Peserta'],['nisn','NISN'],['nis','NIS'],['nama','Nama Peserta'],['jk','L/P'],['tp','Tempat Lahir'],['tl','Tgl Lahir (DD/MM/YYYY)'],['ayah','Nama Ayah'],['ibu','Nama Ibu'],['ij','No. Seri Ijazah']];
 const rowsS=()=>S.sis.map((s,i)=>[s,i]).filter(([s])=>(s.nama+s.nisn).toLowerCase().includes(q.toLowerCase())).map(([s,i],n)=>`<tr><td>${n+1}</td>${FS.map(([k])=>`<td>${k=='ij'?`<input value="${e(s[k])}" oninput="S.sis[${i}].ij=this.value;save()">`:e(s[k])}</td>`).join('')}<td><button class="r" onclick="delS(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan=12>Belum ada data. Tambah, impor CSV, atau muat data contoh dari Beranda.</td></tr>';
@@ -81,7 +81,7 @@ function setN(k,id,j,v){const o=k=='as'?(S.as[id]??={}):k=='ask'?(S.ask[id]??={}
 function rstN(k){if(!confirm('Hapus semua nilai pada tabel ini?'))return;if(k=='as')S.as={};else if(k=='ask')S.ask={};else delete S.n[k];save();r()}
 // ---- Cetakan
 const fd=d=>d?new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):tgl();
-const kop=()=>`<div class="kop" style="display:flex;align-items:center;gap:12px">${S.sch.logo?`<img src="${S.sch.logo}" style="height:70px">`:''}<div style="flex:1"><div>DINAS PENDIDIKAN ${e(S.sch.kab).toUpperCase()}</div><h3>${e(S.sch.nama).toUpperCase()}</h3><div style="font-size:10pt">NPSN ${e(S.sch.npsn)} · ${e(S.sch.alamat)}, ${e(S.sch.desa)}, Kec. ${e(S.sch.kec)}, ${e(S.sch.kab)} ${e(S.sch.pos)}<br>${e(S.sch.email)}</div></div></div>`;
+const kop=()=>kopHTML();
 const nom=()=>`<p style="text-align:center;margin:0 0 10px">Nomor: ${e(S.sch.nosurat)}</p>`;
 const ttd=()=>`<div class="ttd">${e(S.sch.kota)}, ${fd(S.sch.tglsurat)}<br>Kepala Sekolah,<br><br><br><br><b><u>${e(S.sch.kepsek||'..............')}</u></b><br>NIP. ${e(S.sch.nip||'-')}</div>`;
 const pg=(c,x='')=>{const k=/env/.test(x)?'amplop':/lb/.test(x)?'label':/ls/.test(x)?'leger':'doc',[w,h]=dim(k);return `<section class="pg ${x}" style="width:${w}mm;height:${h}mm"><div class="in">${c}</div></section>`};
@@ -180,24 +180,13 @@ function doPrint(k){const pp=[...document.querySelectorAll('.pp')];pp.forEach(x=
 function fitAll(){document.querySelectorAll('.pg:not(.pcv):not(.lb)').forEach(p=>{if(!p.offsetParent)return;const n=p.firstElementChild,c=getComputedStyle(p),a=p.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);let z=1;n.style.cssText='';const t=n.querySelector('.gt.lgr,.gt.tt');while((n.offsetHeight*z>a||t&&t.scrollWidth>n.clientWidth+1)&&z>.5){z-=.02;n.style.cssText=`width:${100/z}%;transform:scale(${z});transform-origin:0 0`}})}
 const r0=r;r=function(){fixS();r0();(document.fonts?document.fonts.ready:Promise.resolve()).then(fitAll)};
 // ---- blok dokumen
-// ===== Kop surat: sama dengan gambar acuan, bisa diubah di Data Master =====
-var KOPREF='kop-sekolah.png',KOPC={k:'',u:''},KOPL={};
-var KOPDEF=['PEMERINTAH KABUPATEN BEKASI','DINAS PENDIDIKAN','SD NEGERI MUARA BAKTI 01','KECAMATAN BABELAN','Jl. Bayangkara RT. 12/07 Ds. Muara Bakti','sdnmuarabakti1@gmail.com'];
-function kopAuto(){const c=S.sch,k=String(c.kab||'').trim();return[(/^kota\b/i.test(k)?'PEMERINTAH ':'PEMERINTAH KABUPATEN ')+k.toUpperCase(),'DINAS PENDIDIKAN',String(c.nama||'').trim().toUpperCase().replace(/^SDN\b/,'SD NEGERI'),'KECAMATAN '+String(c.kec||'').toUpperCase(),`${c.alamat||''} Ds. ${c.desa||''}`,c.email||'']}
-function kopLines(){return kopAuto()}
-function kopImg(src){let i=KOPL[src];if(!i){i=KOPL[src]=new Image();i.onload=()=>{KOPC.k='';r()};i.src=src}return i.complete&&i.naturalWidth?i:null}
-function logoKunci(){return S.sch.status!='Swasta'&&/bekasi/i.test(S.sch.kab||'')}
-function kopSrc(){const t=kopLines(),own=!logoKunci()&&S.sch.logo&&S.sch.logo!==IMG.kab;
-if(!own&&t.every((v,i)=>v===KOPDEF[i]))return KOPREF;
-const key=JSON.stringify([t,S.sch.logo,document.fonts.check('900 20px KopName')]);if(KOPC.k===key)return KOPC.u;
-const c=document.createElement('canvas');c.width=2781;c.height=639;const x=c.getContext('2d');x.scale(3,3);x.fillStyle='#fff';x.fillRect(0,0,927,213);
-const lg=own?kopImg(S.sch.logo):kopImg(KOPREF);let ok=!!lg;
-if(lg){if(own){const k=Math.min(150/lg.naturalWidth,180/lg.naturalHeight),w=lg.naturalWidth*k,h=lg.naturalHeight*k;x.drawImage(lg,105-w/2,96-h/2,w,h)}else x.drawImage(lg,24,0,176,190,24,0,176,190)}
-x.textAlign='center';x.textBaseline='alphabetic';
-[['700 34px KopArial',31,576,542,'#000'],['700 34px KopArial',65,431,542,'#000'],['900 62px "Bernard MT Condensed",KopName',124,668,541,'#000'],['700 31px KopTimes',153,377,546,'#000'],['700 20px KopTimes',175,338,549,'#000'],['700 18px KopArial',197,275,550,'#0000ee']].forEach(([f,y,w,cx,col],i)=>{x.font=f;x.fillStyle=col;const s=i==5?'Email : '+t[i]:t[i],ref=i==5?'Email : '+KOPDEF[i]:KOPDEF[i],sx=Math.min(w/x.measureText(ref).width,710/x.measureText(s).width);x.save();x.translate(cx,y);x.scale(sx,1);x.fillText(s,0,0);x.restore()});
-x.fillStyle='#000';x.fillRect(0,205,927,4);x.fillRect(0,211,927,1.3);
-const u=c.toDataURL('image/png');if(ok){KOPC.k=key;KOPC.u=u}return u}
-function kopHTML(sm){return `<div style="text-align:center;margin:0 0 4mm"><img alt="Kop sekolah" src="${kopSrc()}" style="display:inline-block;width:${sm?68:100}%;height:auto;aspect-ratio:927/213"></div>`}
+// ===== Kop surat: lihat kop.js, teks bisa diubah di Data Master =====
+window.kopSiap=()=>r();
+function kopHTML(sm){return `<div style="margin:0 0 4mm">${'<img alt="Kop sekolah" src="'+KOPSD.buat(S.sch)+'" style="display:block;margin:auto;width:'+(sm?68:100)+'%;height:auto;aspect-ratio:1994/320">'}</div>`}
+function kopSet(i,v){const m=S.sch.kopL||['','','','',''];m[i]=v.trim();S.sch.kopL=m;save();r()}
+function kopReset(){delete S.sch.kopL;save();r()}
+function kopEditor(){const t=KOPSD.baris(S.sch),n=['Baris 1 (Pemerintah)','Baris 2 (Dinas)','Baris 3 (Nama Sekolah)','Baris 4 (Alamat)','Baris 5 (Email)'];
+return `<div class="card f"><b>Edit Kop Sekolah</b><br><small>Kosongkan satu baris agar kembali mengikuti data sekolah.</small>${n.map((l,i)=>`<div><label>${l}</label><input style="width:100%" value="${e(t[i])}" onchange="kopSet(${i},this.value)"></div>`).join('')}<p><button onclick="kopReset()">Kembalikan ke bawaan</button></p>${kopHTML()}</div>`}
 const kp=sm=>kopHTML(sm);
 const ti=t=>`<h3 class="ti">${t}</h3><div class="nmr">Nomor : ${e(S.sch.nosurat)}</div>`;
 const idt=r=>`<table class="id">${r.map(([a,b,x])=>`<tr><td>${a}</td><td>: ${x?`<b>${b}</b>`:b}</td></tr>`).join('')}</table>`;
@@ -355,7 +344,7 @@ ${idt([['Nama Peserta Didik',e(x.nama.toUpperCase()),1],['Tempat, Tanggal Lahir'
 V.tka=()=>{const T=S.tka||{},R=T.rows||[],cek=R.flatMap(x=>{const s=tkaSis(x);if(!s)return[`${x.nama}: NISN tidak ada di Data Peserta Didik`];const d=[];if(String(s.nama).trim().toUpperCase()!=x.nama.toUpperCase())d.push('nama');if(s.tl&&s.tl!=tlNum(x.ttl))d.push('tanggal lahir');return d.length?[`${x.nama}: ${d.join(' dan ')} berbeda dengan Data Peserta Didik`]:[]}),L=R.filter(x=>sel=='all'||x.nisn==sel);
 return `<h2 class="noprint">Surat Keterangan TKA</h2><div class="bar"><b>Unggah PDF nilai (DKHTKA)</b><input type="file" accept=".pdf" onchange="tkaUp(this.files[0])">${R.length?`<button class="r" onclick="tkaDel()">Hapus data TKA</button>`:''}</div>`+(R.length?`<div class="bar"><b>Nomor surat</b><input value="${e(T.no??S.sch.nosurat)}" onchange="tkaSet('no',this.value)"><b>Tanggal</b><input type="date" value="${e(T.tgl||S.sch.tglsurat)}" onchange="tkaSet('tgl',this.value)"></div><div class="bar"><select onchange="sel=this.value;r()"><option value="all">Semua peserta (${R.length})</option>${R.map(x=>`<option value="${x.nisn}" ${sel==x.nisn?'selected':''}>${e(x.nama)}</option>`).join('')}</select><span>Kertas F4 (215 × 330 mm)</span><button onclick="doPrint('tka')">🖨 Cetak</button><button class="g" onclick="pdfL('tka')">⬇ PDF</button></div>${cek.length?`<div class="card noprint"><details><summary><b>⚠ ${cek.length} data perlu dicek</b></summary>${cek.map(e).join('<br>')}</details></div>`:''}`+L.map(tkaPage).join(''):'<div class="card">Belum ada nilai TKA. Unggah file PDF DKHTKA.</div>')};
 IM.tka='award';
-Promise.all([['KopArial','font-arial.woff2','700'],['KopTimes','font-times.woff2','700'],['KopName','font-name.woff2','900']].map(([n,d,w])=>{const f=new FontFace(n,`url(${d})`,{weight:w});document.fonts.add(f);return f.load()})).then(()=>{KOPC.k='';r()});
+Promise.all([['KopArial','font-arial.woff2','700'],['KopTimes','font-times.woff2','700'],['KopName','font-name.woff2','900']].map(([n,d,w])=>{const f=new FontFace(n,`url(${d})`,{weight:w});document.fonts.add(f);return f.load()})).then(()=>r());
 const rF4=r;r=function(){rF4();$('#pgs').textContent=cur=='leger'||cur=='tt'?'@page{size:330mm 215mm;margin:0}@media print{html,body,#mw,#main{background:#fff!important}.ckb{display:none!important}}':cur=='tka'?'@page{size:215mm 330mm;margin:0}':''};
 
 
