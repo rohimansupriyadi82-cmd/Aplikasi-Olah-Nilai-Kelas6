@@ -182,6 +182,7 @@ const r0=r;r=function(){fixS();r0();(document.fonts?document.fonts.ready:Promise
 // ---- blok dokumen
 // ===== Kop surat: lihat kop.js, teks bisa diubah di Data Master =====
 window.kopSiap=()=>r();
+function logoKunci(){return S.sch.status!='Swasta'&&/bekasi/i.test(S.sch.kab||'')}
 function kopHTML(sm){return `<div style="margin:0 0 4mm">${'<img alt="Kop sekolah" src="'+KOPSD.buat(S.sch)+'" style="display:block;margin:auto;width:'+(sm?68:100)+'%;height:auto;aspect-ratio:1994/320">'}</div>`}
 function kopSet(i,v){const m=S.sch.kopL||['','','','',''];m[i]=v.trim();S.sch.kopL=m;save();r()}
 function kopReset(){delete S.sch.kopL;save();r()}
