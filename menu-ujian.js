@@ -22,7 +22,7 @@
   U.forEach(function(u){
     IM[u[0]]=u[2];
     V[u[0]]=function(){
-      return '<iframe class="uj" src="ujian.html?v=8" title="'+u[1]+'" style="width:100%;height:100%;min-height:520px;border:0;display:block" onload="bukaUjian(this,\''+u[0]+'\')"></iframe>';
+      return '<iframe class="uj" src="ujian.html?v=9" title="'+u[1]+'" style="width:100%;height:100%;min-height:520px;border:0;display:block" onload="bukaUjian(this,\''+u[0]+'\')"></iframe>';
     };
   });
   window.bukaUjian=function(f,id){
